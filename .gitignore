@@ -1,0 +1,9 @@
+node_modules/
+dist/
+client/node_modules/
+server/node_modules/
+client/dist/
+server/dist/
+*.sqlite
+.env
+.DS_Store
