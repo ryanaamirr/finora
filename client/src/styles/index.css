@@ -3,18 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --navy-950: #0E2438;
-  --navy-900: #15304A;
-  --navy-800: #1B3A5C;
-  --blue-600: #0F62D6;
-  --blue-050: #EAF1FC;
-  --ink-900: #1B2430;
-  --ink-600: #5B6572;
-  --ink-400: #8A94A6;
-  --line: #E1E4E8;
-  --line-soft: #EDEFF2;
-  --bg: #F5F6F8;
-  --card: #FFFFFF;
+  --bg: #ECF9EE;
+  --surface: #FFFFFF;
+  --surface-soft: #F4FAF4;
+  --border: #D7EDD7;
+  --text: #1F4D30;
+  --muted: #516C58;
+  --line: #DCEBD9;
+  --line-soft: #EDF6EE;
+  --primary: #2F855A;
+  --primary-dark: #276749;
+  --primary-soft: #C6F6D5;
   --green-ink: #1E7B34;
   --green-bg: #E6F4EA;
   --amber-ink: #96590A;
@@ -30,7 +29,7 @@
 html {
   font-family: 'Inter', sans-serif;
   background: var(--bg);
-  color: var(--ink-900);
+  color: var(--text);
 }
 
 body {
