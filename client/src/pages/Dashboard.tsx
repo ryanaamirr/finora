@@ -1,10 +1,46 @@
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getAvailableModules } from '../components/NavTabs';
 import Card from '../components/Card';
+import { invoicesApi } from '../api/invoices';
+import { suppliersApi } from '../api/suppliers';
+
+const money = (n: number) =>
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n || 0);
 
 function Dashboard() {
   const { user } = useAuth();
+  const [inv, setInv] = useState<{ amount?: number; status?: string }[]>([]);
+  const [supCount, setSupCount] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const [i, s] = await Promise.all([
+        invoicesApi.list().catch(() => ({ ok: false })),
+        suppliersApi.list().catch(() => ({ ok: false })),
+      ]);
+      if (!alive) return;
+      if (i?.ok) setInv(i.invoices || []);
+      if (s?.ok) setSupCount((s.suppliers || []).length);
+      setLoading(false);
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  const stats = useMemo(() => {
+    const pending = inv.filter(x => x.status !== 'Approved' && x.status !== 'Journalized').length;
+    const value = inv.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+    return [
+      { label: 'Invoices', value: loading ? '—' : String(inv.length), icon: '📄' },
+      { label: 'Pending', value: loading ? '—' : String(pending), icon: '⏳' },
+      { label: 'Total value', value: loading ? '—' : money(value), icon: '💰' },
+      { label: 'Suppliers', value: loading || supCount === null ? '—' : String(supCount), icon: '🏭' },
+    ];
+  }, [inv, supCount, loading]);
+
   const availableModules = getAvailableModules(user);
   const modules = availableModules.map(module => {
     if (module === 'suppliers') return { key: 'suppliers', label: 'Suppliers', path: '/suppliers', icon: '🏭' };
@@ -42,6 +78,19 @@ function Dashboard() {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Live stats strip */}
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+        {stats.map(stat => (
+          <div key={stat.label} className="glass rounded-2xl p-5 border border-[var(--border)] hover-lift">
+            <div className="flex items-center justify-between">
+              <p className="text-xs uppercase tracking-[0.18em] text-[var(--muted)] font-semibold">{stat.label}</p>
+              <span className="text-lg">{stat.icon}</span>
+            </div>
+            <p className="mt-2 text-2xl font-bold text-[var(--text)]">{stat.value}</p>
+          </div>
+        ))}
       </div>
 
       {/* Rights card */}
