@@ -3,10 +3,10 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import suppliersRouter from '../server/src/routes/suppliers.js';
-import invoicesRouter from '../server/src/routes/invoices.js';
-import setupRouter from '../server/src/routes/setup.js';
-import { createSupabaseServerClient } from '../server/src/lib/supabase.js';
+import suppliersRouter from '../server/dist/routes/suppliers.js';
+import invoicesRouter from '../server/dist/routes/invoices.js';
+import setupRouter from '../server/dist/routes/setup.js';
+import { createSupabaseServerClient } from '../server/dist/lib/supabase.js';
 
 const app = express();
 

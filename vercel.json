@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "cd client && npm install && npm run vercel-build",
+  "buildCommand": "npm run build --workspace server && cd client && npm run vercel-build",
   "outputDirectory": "client/dist",
   "installCommand": "npm install",
   "functions": {
@@ -15,10 +15,5 @@
   ],
   "rewrites": [
     { "source": "/((?!api).*)", "destination": "/index.html" }
-  ],
-  "env": {
-    "SUPABASE_URL": "@supabase_url",
-    "SUPABASE_SERVICE_ROLE_KEY": "@supabase_key",
-    "PORT": "4000"
-  }
+  ]
 }
