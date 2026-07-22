@@ -3,19 +3,18 @@ import Card from '../../components/Card';
 import { useAuth } from '../../context/AuthContext';
 
 const rightsMeta = [
-  { key: 'enterSuppliers', label: 'Suppliers' },
-  { key: 'createInvoice', label: 'Create' },
-  { key: 'generate', label: 'Generate' },
-  { key: 'validate', label: 'Validate' },
-  { key: 'approve', label: 'Approve' },
-  { key: 'journalize', label: 'Journalize' },
+  { key: 'enterSuppliers', label: 'Suppliers', icon: '🏭' },
+  { key: 'createInvoice', label: 'Create', icon: '📝' },
+  { key: 'generate', label: 'Generate', icon: '⚡' },
+  { key: 'validate', label: 'Validate', icon: '✅' },
+  { key: 'approve', label: 'Approve', icon: '👍' },
+  { key: 'journalize', label: 'Journalize', icon: '📓' },
 ] as const;
 
 type RightKey = (typeof rightsMeta)[number]['key'];
 
 function UserManagement() {
   const { users, updateUserRights, user } = useAuth();
-
   const rows = useMemo(() => Object.entries(users).map(([username, info]) => ({ username, ...info })), [users]);
 
   const toggleRight = (username: string, right: RightKey) => {
@@ -27,48 +26,42 @@ function UserManagement() {
   return (
     <div className="space-y-6">
       <Card>
-        <h2 className="text-lg font-semibold">User management</h2>
-        <p className="mt-2 text-sm text-[var(--muted)]">Admin can assign invoice workflow and supplier access rights to users.</p>
-        <div className="mt-4 overflow-x-auto">
+        <div className="flex items-center gap-2 mb-4"><span className="text-xl">👥</span><h2 className="text-lg font-semibold text-[var(--text)]">User management</h2></div>
+        <p className="text-sm text-[var(--muted)] mb-4">Toggle invoice workflow and supplier access rights for each user.</p>
+        <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm text-[var(--text)]">
-            <thead className="border-b border-[var(--border)] text-xs uppercase tracking-[0.18em] text-[var(--muted)]">
-              <tr>
-                <th className="py-3">Name</th>
-                <th className="py-3">Username</th>
-                {rightsMeta.map(right => (
-                  <th key={right.key} className="py-3 text-center">{right.label}</th>
-                ))}
+            <thead>
+              <tr className="border-b border-[var(--border)] text-xs uppercase tracking-[0.18em] text-[var(--muted)]">
+                <th className="py-3 font-semibold">User</th>
+                {rightsMeta.map(right => <th key={right.key} className="py-3 text-center font-semibold"><span title={right.label}>{right.icon}</span></th>)}
               </tr>
             </thead>
             <tbody>
               {rows.map(row => (
-                <tr key={row.username} className="border-b border-[var(--border)] hover:bg-[var(--surface-soft)]">
-                  <td className="py-3">{row.name}</td>
-                  <td className="py-3 font-mono text-[var(--text)]">{row.username}</td>
-                  {rightsMeta.map(right => (
-                    <td key={`${row.username}-${right.key}`} className="py-3 text-center">
-                      <input
-                        type="checkbox"
-                        checked={row.rights[right.key]}
-                        onChange={() => toggleRight(row.username, right.key)}
-                        disabled={row.username === 'admin' && right.key === 'enterSuppliers' && false}
-                        className="h-4 w-4 rounded border-[var(--border)] text-emerald-600 focus:ring-emerald-500"
-                      />
-                    </td>
-                  ))}
+                <tr key={row.username} className="border-b border-[var(--border)] table-row-pulse animate-fade-in">
+                  <td className="py-3"><div className="font-semibold text-[var(--text)]">{row.name}</div><div className="text-xs text-[var(--muted)]">@{row.username}</div></td>
+                  {rightsMeta.map(right => {
+                    const isAdminLocked = row.username === 'admin';
+                    return (
+                      <td key={`${row.username}-${right.key}`} className="py-3 text-center">
+                        <label className="relative inline-flex h-5 w-9 cursor-pointer items-center">
+                          <input type="checkbox" checked={row.rights[right.key]} onChange={() => toggleRight(row.username, right.key)} disabled={isAdminLocked} className="peer sr-only" />
+                          <span className={`absolute inset-0 rounded-full transition-colors duration-200 ${row.rights[right.key] ? 'bg-emerald-500' : 'bg-gray-200'} ${isAdminLocked ? 'opacity-50 cursor-not-allowed' : ''}`} />
+                          <span className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${row.rights[right.key] ? 'translate-x-4' : ''}`} />
+                        </label>
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div className="mt-4 text-sm text-[var(--muted)]">Changes are saved immediately, and the current user updates if their rights change.</div>
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-emerald-50/80 border border-emerald-100/60 px-4 py-2.5 text-xs text-emerald-700">
+          <span>💡</span>
+          <span>Changes are saved immediately. If the current user's rights change, their session updates in real-time.</span>
+        </div>
       </Card>
-      {user?.rights.approve && (
-        <Card>
-          <h3 className="text-lg font-semibold">Admin note</h3>
-          <p className="mt-2 text-sm text-[var(--muted)]">The dashboard and invoice workflow pages reflect user rights dynamically.</p>
-        </Card>
-      )}
     </div>
   );
 }

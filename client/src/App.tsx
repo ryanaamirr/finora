@@ -1,5 +1,5 @@
-import React, { ReactNode } from 'react';
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import React, { ReactNode, useEffect } from 'react';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import AppBar from './components/AppBar';
 import NavTabs, { getDefaultModulePath } from './components/NavTabs';
@@ -8,6 +8,13 @@ import CreateInvoice from './pages/CreateInvoice/CreateInvoice';
 import InvoiceProcessing from './pages/InvoiceProcessing/InvoiceProcessing';
 import LoginPage from './pages/LoginPage';
 import SupplierList from './pages/Suppliers/SupplierList';
+import SeedData from './pages/SeedData';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
 
 function ProtectedLayout() {
   const { user } = useAuth();
@@ -17,7 +24,8 @@ function ProtectedLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-screen text-[var(--text)]">
+      <ScrollToTop />
       <AppBar />
       <NavTabs />
       <main className="mx-auto max-w-7xl px-6 py-8">
@@ -79,7 +87,9 @@ function App() {
             <Route path="/suppliers" element={<SuppliersRoute><SupplierList /></SuppliersRoute>} />
             <Route path="/invoices" element={<InvoicesRoute><InvoiceProcessing /></InvoicesRoute>} />
             <Route path="/create" element={<CreateRoute><CreateInvoice /></CreateRoute>} />
+            <Route path="/seed" element={<AdminRoute><SeedData /></AdminRoute>} />
           </Route>
+          <Route path="/seed" element={<Navigate to="/login" replace />} />
           <Route path="/*" element={<Navigate to="/login" replace />} />
         </Routes>
       </AuthProvider>

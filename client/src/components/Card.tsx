@@ -1,5 +1,9 @@
 function Card({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 shadow-sm">{children}</div>;
+  return (
+    <div className="glass rounded-3xl p-6 shadow-sm hover-lift animate-scale-in">
+      {children}
+    </div>
+  );
 }
 
 export default Card;
